@@ -1491,3 +1491,19 @@ TORNA SUB OLDAL
   font-size: 26px;
   cursor: pointer;
 }
+
+.login-message {
+  min-height: 18px;
+  margin-top: 6px;
+  font-size: 14px;
+  color: #ff4d4d;
+}
+
+.login-message.success {
+  color: #4dff88;
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

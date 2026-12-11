@@ -27,6 +27,16 @@ function sendJson($data, $status = 200) {
     exit;
 }
 
+function getJsonBody() {
+    $data = json_decode(file_get_contents("php://input"), true);
+
+    if (!is_array($data)) {
+        return [];
+    }
+
+    return $data;
+}
+
 if (($_SERVER["REQUEST_METHOD"] ?? "") === "OPTIONS") {
     sendJson(["ok" => true]);
 }
