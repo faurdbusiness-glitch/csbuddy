@@ -20,10 +20,10 @@ if (!$conn) {
     sendJson(["ok" => false, "message" => "Adatbázis hiba"], 500);
 }
 
-$stmt = mysqli_prepare($conn, "SELECT id, username, email, password_hash FROM users WHERE email = ?");
+$stmt = mysqli_prepare($conn, "SELECT id, username, email, password_hash, avatar FROM users WHERE email = ?");
 mysqli_stmt_bind_param($stmt, "s", $email);
 mysqli_stmt_execute($stmt);
-mysqli_stmt_bind_result($stmt, $id, $username, $userEmail, $hash);
+mysqli_stmt_bind_result($stmt, $id, $username, $userEmail, $hash, $avatar);
 
 if (!mysqli_stmt_fetch($stmt) || !password_verify($password, $hash)) {
     sendJson(["ok" => false, "message" => "Hibás e-mail cím vagy jelszó"], 401);
@@ -35,6 +35,7 @@ sendJson([
     "user" => [
         "id" => $id,
         "username" => $username,
-        "email" => $userEmail
+        "email" => $userEmail,
+        "avatar" => $avatar
     ]
 ]);

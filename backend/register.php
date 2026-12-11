@@ -57,6 +57,7 @@ sendJson([
     "user" => [
         "id" => mysqli_insert_id($conn),
         "username" => $username,
-        "email" => $email
+        "email" => $email,
+        "avatar" => null
     ]
 ], 201);
