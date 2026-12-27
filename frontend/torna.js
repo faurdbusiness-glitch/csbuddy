@@ -2,10 +2,12 @@ const tornaBody = document.getElementById("tornaBody");
 const maintorna = document.querySelector(".maintorna");
 
 let tornaRefsOk = false;
+let tornak = [];
 
 function init() {
     if (tornaBody && maintorna) {
         tornaRefsOk = true;
+        loadTornak();
     } else {
         console.error("Invalid references");
     }
@@ -291,27 +293,32 @@ function saveTorna() {
 
 
 
-    const torna = {
-        id: Date.now(),
-        name: tornaName,
-        description: description,
-        bracketCount: bracketCount,
-        teamCount: teamCount,
-        teams: teamNames,
-        createdAt: new Date().toISOString()
-    };
+    fetch(API_URL + "/tornak.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            name: tornaName,
+            description: description,
+            bracketCount: bracketCount,
+            teams: teamNames
+        })
+    })
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (data) {
+            if (!data.ok) {
+                alert(data.message);
+                return;
+            }
 
-
-    console.log("Létrehozott torna:", torna);
-
-
-
-    displayTorna(torna);
-
-
-    /*
-    API DATABASEBE MAJD ITT MENJÜK EL
-     */
+            tornak.push(data.torna);
+            displayTorna(data.torna);
+        })
+        .catch(function (err) {
+            console.log(err);
+            alert("Nem sikerült elérni a szervert!");
+        });
 }
 
 
@@ -351,6 +358,97 @@ function displayTorna(torna) {
     `;
 
     form.replaceWith(tornaElement);
+}
+
+
+
+function loadTornak() {
+    fetch(API_URL + "/tornak.php")
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (data) {
+            if (!data.ok) {
+                console.log(data.message);
+                return;
+            }
+
+            tornak = data.tornak;
+            displayTornak();
+        })
+        .catch(function (err) {
+            console.log(err);
+        });
+}
+
+
+
+function displayTornak() {
+
+    if (tornak.length === 0) {
+        return;
+    }
+
+    const tornaListContainer = document.createElement("div");
+    tornaListContainer.classList.add("tornak-list");
+
+    tornak.forEach(function (torna) {
+        const tornaElement = document.createElement("div");
+        tornaElement.classList.add("torna");
+
+        tornaElement.innerHTML = `
+            <h2>${escapeHtml(torna.name)}</h2>
+
+            ${torna.description
+                ? `<p>${escapeHtml(torna.description)}</p>`
+                : ""
+            }
+
+            <p>
+                <strong>Bracketek:</strong>
+                ${torna.bracketCount}
+            </p>
+
+            <p>
+                <strong>Csapatok:</strong>
+                ${torna.teamCount}
+            </p>
+
+            <h3>Induló csapatok</h3>
+
+            <ul>
+                ${torna.teams
+                .map(function (team) { return `<li>${escapeHtml(team)}</li>`; })
+                .join("")}
+            </ul>
+
+            <button class="csapat-delete-btn" onclick="deleteTorna(${torna.id})">
+                Törlés
+            </button>
+        `;
+
+        tornaListContainer.appendChild(tornaElement);
+    });
+
+    tornaBody.appendChild(tornaListContainer);
+}
+
+
+
+function deleteTorna(id) {
+    fetch(API_URL + "/tornak.php?id=" + id, {
+        method: "DELETE"
+    })
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function () {
+            location.reload();
+        })
+        .catch(function (err) {
+            console.log(err);
+            alert("Nem sikerült elérni a szervert!");
+        });
 }
 
 

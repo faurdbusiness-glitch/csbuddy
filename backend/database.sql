@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL,
     avatar MEDIUMTEXT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    
 );
 
 CREATE TABLE IF NOT EXISTS csapatok (
@@ -23,4 +24,20 @@ CREATE TABLE IF NOT EXISTS csapat_tagok (
     csapat_id INT NOT NULL,
     name VARCHAR(100) NOT NULL,
     FOREIGN KEY (csapat_id) REFERENCES csapatok(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS tornak (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    bracket_count INT NOT NULL DEFAULT 1,
+    team_count INT NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS torna_csapatok (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    torna_id INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    FOREIGN KEY (torna_id) REFERENCES tornak(id) ON DELETE CASCADE
 );

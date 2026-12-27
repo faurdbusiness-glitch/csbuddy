@@ -2,12 +2,12 @@ const csapatoBody = document.getElementById("csapatoBody");
 const maincsapatok = document.querySelector(".maincsapatok");
 
 let csapatoRefsOk = false;
-let csapatok = JSON.parse(localStorage.getItem("csapatok")) || [];
+let csapatok = [];
 
 function init() {
     if (csapatoBody && maincsapatok) {
         csapatoRefsOk = true;
-        displayCsapatok();
+        loadCsapatok();
     } else {
         console.error("Invalid references");
     }
@@ -259,26 +259,31 @@ function saveCsapat() {
 
 
 
-    const csapat = {
-        id: Date.now(),
-        name: csapatName,
-        description: description,
-        memberCount: memberCount,
-        members: memberNames,
-        createdAt: new Date().toISOString()
-    };
+    fetch(API_URL + "/csapatok.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            name: csapatName,
+            description: description,
+            members: memberNames
+        })
+    })
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (data) {
+            if (!data.ok) {
+                alert(data.message);
+                return;
+            }
 
-    csapatok.push(csapat);
-    localStorage.setItem("csapatok", JSON.stringify(csapatok));
-
-    console.log("Létrehozott csapat:", csapat);
-
-    displayCsapat(csapat);
-
-
-    /*
-    API DATABASEBE MAJD ITT MENJÜK EL
-     */
+            csapatok.push(data.csapat);
+            displayCsapat(data.csapat);
+        })
+        .catch(function (err) {
+            console.log(err);
+            alert("Nem sikerült elérni a szervert!");
+        });
 }
 
 
@@ -363,15 +368,46 @@ function displayCsapatok() {
         csapatoListContainer.appendChild(csapatElement);
     });
 
-    maincsapatok.replaceWith(csapatoListContainer);
+    csapatoBody.appendChild(csapatoListContainer);
+}
+
+
+
+function loadCsapatok() {
+    fetch(API_URL + "/csapatok.php")
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function (data) {
+            if (!data.ok) {
+                console.log(data.message);
+                return;
+            }
+
+            csapatok = data.csapatok;
+            displayCsapatok();
+        })
+        .catch(function (err) {
+            console.log(err);
+        });
 }
 
 
 
 function deleteCsapat(id) {
-    csapatok = csapatok.filter(c => c.id !== id);
-    localStorage.setItem("csapatok", JSON.stringify(csapatok));
-    location.reload();
+    fetch(API_URL + "/csapatok.php?id=" + id, {
+        method: "DELETE"
+    })
+        .then(function (res) {
+            return res.json();
+        })
+        .then(function () {
+            location.reload();
+        })
+        .catch(function (err) {
+            console.log(err);
+            alert("Nem sikerült elérni a szervert!");
+        });
 }
 
 
